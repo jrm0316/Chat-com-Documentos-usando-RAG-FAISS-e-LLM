@@ -1,0 +1,36 @@
+import os
+from groq import Groq
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+def responder(pergunta, contexto, historico):
+    prompt = f"""
+Você é um assistente que responde perguntas com base em documentos.
+
+Use:
+1. O CONTEXTO dos documentos
+2. O HISTÓRICO da conversa
+
+Se a pergunta depender de algo anterior, use o histórico.
+
+HISTÓRICO:
+{historico}
+
+CONTEXTO:
+{contexto}
+
+PERGUNTA:
+{pergunta}
+
+Responda de forma clara e objetiva.
+"""
+
+    response = client.chat.completions.create(
+        messages=[{"role": "user", "content": prompt}],
+        model="llama-3.3-70b-versatile"
+    )
+
+    return response.choices[0].message.content
